@@ -15,10 +15,10 @@ from data_loader import load_all_data, METRICS_FILE, DATA_PATH, XAI_PATH
 import dash_bootstrap_components as dbc
 from dash import Dash, html, dcc, Input, Output, State, ctx, dash_table
 from panel_global_importance import global_importance_barplot, comparison_table_xai, shap_beeswarm
-from panel_heatmap import temporal_dashboard
+from panel_heatmap import temporal_dashboard, generate_temporal_diagnostics, generate_temporal_sensitivity_boxplots, generate_temporal_emd_analysis
 from panel_worm_specific import latent_space_3D, empty_xai_bar_plots, CLICK_xai_barplots
 from xai_methods import BehaviorWrapper
-from panel_corr import inter_worm_corr, behaviour_corr, neurons_corr, generate_global_boxplot_summary, generate_shap_vs_ig_scatter, generate_inter_behavior_variance_matrix
+from panel_corr import inter_worm_corr, behaviour_corr, neurons_corr, generate_global_boxplot_summary, generate_shap_vs_ig_scatter, generate_inter_behavior_variance_matrix, compute_cross_method_agreement, generate_cross_method_summary_table
 import io
 import pandas as pd
 
@@ -326,6 +326,7 @@ def render_content(pathname):
     elif pathname == "/temp":
 
         return html.Div([
+
         html.Div([
             html.Div([
                 html.Label("Worm:", style={'fontWeight': 'bold', 'color': "#F7F0F8", 'fontSize': '16px'}),
@@ -338,7 +339,7 @@ def render_content(pathname):
                 )
             ], style={'width': '30%', 'display': 'inline-block'}),
             
-            html.Div([
+        html.Div([
                 html.Label("Neuron type:", style={'fontWeight': 'bold', 'color': "#F7F0F8", 'fontSize': '16px'}),
                 dcc.Dropdown(
                     id='temporal-dropdown-neuron',
@@ -373,11 +374,56 @@ def render_content(pathname):
         
         html.Div([
             dcc.Graph(id='temporal-plot', style={'height': '1100px'}) 
-        ])
+        ]),
+
+
+        html.Div([
+    html.H3("Temporal Attribution Diagnostics (Silence & Transitions)"),
+    
+        html.Div([
+            html.Div([
+                html.Label("Silence Threshold (Activation Percentile):"),
+                dcc.Slider(
+                    id='silence-pct-slider',
+                    min=5, max=25, step=5, value=10,
+                    marks={i: f'P{i}' for i in range(5, 30, 5)}
+                )
+            ], style={'width': '45%', 'display': 'inline-block', 'marginRight': '5%'}),
+            
+            html.Div([
+                html.Label("Transition Window (± frames):"),
+                dcc.Slider(
+                    id='trans-window-slider',
+                    min=2, max=15, step=1, value=5,
+                    marks={i: f'±{i}' for i in [2, 5, 10, 15]}
+                )
+            ], style={'width': '45%', 'display': 'inline-block'})
+        ], style={'marginBottom': '20px'}),
+
+        dcc.Graph(id='temporal-diagnostics-graph'),
+        html.Div(id='temporal-diagnostics-table', style={'marginTop': '20px', 'width': '60%'})
+    ]),
+
+    html.Div([
+                dcc.Graph(id='temporal_boxplots') 
+            ]),
+
+    html.Div([
+                    dcc.Graph(id='edm_boxplots') ,
+                    html.Div(id='edm_table', style={'marginTop': '20px', 'width': '60%'})
+                ])
+
+
+        
     ], style={'padding': '20px'}), "Heatmap panel"
 
 ################################# QUALITY CHECK ##################################
     elif pathname == "/quality":
+
+        cross_method_df = generate_cross_method_summary_table(
+        num_worms=5, p=0.9, k=10, behavior_names=behavior_names  # lub None, jeśli nie masz słownika
+        )
+        
         return html.Div([
             html.Div([
             
@@ -393,7 +439,41 @@ def render_content(pathname):
                     
                 ], style={'padding': '20px', 'backgroundColor': "#9c9c9c", 'marginBottom': '20px', 'borderRadius': '5px'}),
 
-            html.Div(id='quality-summary-container', style={'marginTop': '30px'})
+            html.Div(id='quality-summary-container', style={'marginTop': '30px'}),
+
+            html.Div([
+                html.Hr(style={'marginTop': '50px', 'marginBottom': '30px'}),
+                html.H3(
+                    "Cross-Method Agreement Summary (SHAP vs. IG — Mean ± SD across all 5 worms)",
+                    style={'textAlign': 'center', 'color': '#166ea9', 'fontWeight': 'bold', 'marginBottom': '20px'}
+                ),
+                dash_table.DataTable(
+                    id='static-cross-method-table',
+                    data=cross_method_df.to_dict('records'),
+                    columns=[{"name": c, "id": c} for c in cross_method_df.columns],
+                    style_table={'width': '70%', 'margin': '0 auto 50px auto', 'overflowX': 'auto'},
+                    style_header={
+                        'backgroundColor': '#2c3e50',
+                        'color': 'white',
+                        'fontWeight': 'bold',
+                        'textAlign': 'center',
+                        'padding': '12px'
+                    },
+                    style_cell={
+                        'textAlign': 'center',
+                        'padding': '10px',
+                        'fontFamily': 'Arial',
+                        'fontSize': '15px'
+                    },
+                    style_data_conditional=[
+                        {
+                            'if': {'filter_query': '{Behavior} = "Global (All states)"'},
+                            'fontWeight': 'bold',
+                            'backgroundColor': '#f0f4f8'
+                        }
+                    ]
+                )
+            ])
 
         ]), "Quality check summary"
 
@@ -1042,6 +1122,52 @@ def update_temporal_panel(selected_worm, selected_neuron_type, selected_ranking)
     
     return fig
 
+
+
+@app.callback(
+    [Output('temporal-diagnostics-graph', 'figure'),
+     Output('temporal-diagnostics-table', 'children')],
+    [Input('silence-pct-slider', 'value'),
+     Input('trans-window-slider', 'value')]
+)
+def update_temporal_diagnostics(low_pct, trans_window):
+    fig, summary_df = generate_temporal_diagnostics(
+        num_worms=5, top_k=10, low_pct=low_pct, trans_window=trans_window
+    )
+    
+    table = dash_table.DataTable(
+        data=summary_df.to_dict('records'),
+        columns=[{"name": c, "id": c} for c in summary_df.columns],
+        style_header={'backgroundColor': '#166ea9', 'color': 'white', 'fontWeight': 'bold', 'textAlign': 'center'},
+        style_cell={'textAlign': 'center', 'padding': '10px', 'fontSize': '15px'},
+        style_as_list_view=True
+    )
+    
+    return fig, table
+
+@app.callback(
+        Output('temporal_boxplots', 'figure')
+)
+def show_temporal_boxplots():
+    return generate_temporal_sensitivity_boxplots()
+
+@app.callback(
+       [Output('edm_boxplots', 'figure'),
+        Output('edm_table', 'children') ]
+)
+def show_temporal_boxplots():
+     fig, summary =  generate_temporal_emd_analysis()
+
+     table = dash_table.DataTable(
+        data=summary.to_dict('records'),
+        columns=[{"name": c, "id": c} for c in summary.columns],
+        style_header={'backgroundColor': '#166ea9', 'color': 'white', 'fontWeight': 'bold', 'textAlign': 'center'},
+        style_cell={'textAlign': 'center', 'padding': '10px'}
+    )
+     
+     return  fig, table
+
+
 ##################### CORRELATION CALLBACKS ###########################################################
 
 @app.callback(
@@ -1126,37 +1252,65 @@ def update_neuron_corr_panel(selected_behavior, selected_worm, selected_metric, 
     Input('dropdown-worm', 'value')
 )
 def update_quality_summary_panel(selected_worm):
-
     worm_str = str(selected_worm)
     worm_data = quality_metrics.get(worm_str, {})
     
     if not worm_data:
         return html.Div(f"No data for worm: {selected_worm}")
 
+    _, b_, shap_matrix, ig_matrix, _, _, _, _ = load_all_data(
+        worm_idx=int(selected_worm),
+        precomputed_data_path=DATA_PATH,
+        xai_matrices_path=XAI_PATH
+    )
+    b_flat = b_.flatten()
+
     elements = []
     
     for beh_idx, beh_data in worm_data.items():
-   
         if beh_idx == 'ALL':
             section_title = "Global Quality Metrics (Whole recording)"
         else:
             table_info = beh_data.get('inter_worm_table', {})
             section_title = table_info.get('title', f"Behaviour: {beh_idx}")
-            
-        # 2. Generowanie kafelków z metrykami (RAR i korelacja) dla danej sekcji
+
+        # Pobierz z quality_metrics lub policz w locie
+        if 'rbo_cross' in beh_data and 'jaccard_cross' in beh_data:
+            rbo_cross = beh_data['rbo_cross']
+            jacc_cross = beh_data['jaccard_cross']
+        else:
+            rbo_cross, jacc_cross = compute_cross_method_agreement(
+                shap_matrix, ig_matrix, b_flat, beh_idx, p=0.9, k=10
+            )
+
+        tile_style = {
+            'flex': '1 1 30%',
+            'minWidth': '200px',
+            'textAlign': 'center',
+            'padding': '10px'
+        }
+
         metrics_section = html.Div([
             html.H3(section_title, style={'textAlign': 'center', 'color': "#166ea9", 'marginTop': '40px', 'fontWeight': 'bold'}),
             html.Div([
-                html.Div([html.H4("Model's accuracy after RAR (SHAP):", style={'fontSize': '16px'}), html.Div(beh_data.get('rar_shap', 'Brak'), style={'fontSize': '24px', 'fontWeight': 'bold'})], style={'width': '24%', 'display': 'inline-block', 'textAlign': 'center'}),
-                html.Div([html.H4("Model's accuracy after RAR (IG):", style={'fontSize': '16px'}), html.Div(beh_data.get('rar_ig', 'Brak'), style={'fontSize': '24px', 'fontWeight': 'bold'})], style={'width': '24%', 'display': 'inline-block', 'textAlign': 'center'}),
-                html.Div([html.H4("IG and SHAP Ranking correlation:", style={'fontSize': '16px'}), html.Div(beh_data.get('corr', 'Brak'), style={'fontSize': '24px', 'fontWeight': 'bold'})], style={'width': '24%', 'display': 'inline-block', 'textAlign': 'center'}),
-                html.Div([html.H4("P-value for correlation:", style={'fontSize': '16px'}), html.Div(beh_data.get('corr_p_value', 'Brak'), style={'fontSize': '24px', 'fontWeight': 'bold'})], style={'width': '24%', 'display': 'inline-block', 'textAlign': 'center'}),
-            ], style={'marginBottom': '20px', 'padding': '20px', 'backgroundColor': "#e0e0e0", 'borderRadius': '10px'}) # Możesz dostosować kolor tła (np. #e0e0e0)
+                html.Div([html.H4("Model's accuracy after RAR (SHAP):", style={'fontSize': '15px'}), html.Div(beh_data.get('rar_shap', 'Brak'), style={'fontSize': '22px', 'fontWeight': 'bold'})], style=tile_style),
+                html.Div([html.H4("Model's accuracy after RAR (IG):", style={'fontSize': '15px'}), html.Div(beh_data.get('rar_ig', 'Brak'), style={'fontSize': '22px', 'fontWeight': 'bold'})], style=tile_style),
+                html.Div([html.H4("IG & SHAP Ranking Correlation:", style={'fontSize': '15px'}), html.Div(f"{beh_data.get('corr', 'Brak')} (p={beh_data.get('corr_p_value', 'Brak')})", style={'fontSize': '22px', 'fontWeight': 'bold'})], style=tile_style),
+                html.Div([html.H4("Cross-Method RBO (p=0.9):", style={'fontSize': '15px', 'color': '#8B0A50'}), html.Div(rbo_cross, style={'fontSize': '22px', 'fontWeight': 'bold', 'color': '#8B0A50'})], style=tile_style),
+                html.Div([html.H4("Cross-Method Top-10 Jaccard:", style={'fontSize': '15px', 'color': '#00688B'}), html.Div(jacc_cross, style={'fontSize': '22px', 'fontWeight': 'bold', 'color': '#00688B'})], style=tile_style),
+            ], style={
+                'display': 'flex',
+                'flexWrap': 'wrap',
+                'justifyContent': 'space-around',
+                'marginBottom': '20px',
+                'padding': '20px',
+                'backgroundColor': "#e0e0e0",
+                'borderRadius': '10px'
+            })
         ])
         
         elements.append(metrics_section)
         
-        # 3. Generowanie tabeli (Inter-worm) dla danej sekcji
         table_info = beh_data.get('inter_worm_table', {})
         table_records = table_info.get('data', [])
         
@@ -1165,7 +1319,7 @@ def update_quality_summary_panel(selected_worm):
             dt = dash_table.DataTable(
                 data=table_records,
                 columns=table_columns,
-                style_table={'overflowX': 'auto', 'marginBottom': '40px'}, # Odstęp na dole tabeli
+                style_table={'overflowX': 'auto', 'marginBottom': '40px'},
                 style_cell={'textAlign': 'center', 'padding': '10px', 'fontFamily': 'Arial'},
                 style_header={'backgroundColor': '#2c3e50', 'color': 'white', 'fontWeight': 'bold'}
             )
@@ -1173,10 +1327,7 @@ def update_quality_summary_panel(selected_worm):
         else:
             elements.append(html.P("Not enough data for inter-worm correlation.", style={'color': '#7f8c8d', 'textAlign': 'center', 'marginBottom': '40px'}))
 
-
-    final_layout = html.Div(elements)
-    
-    return final_layout
+    return html.Div(elements)
 
 ########################### EXPOSRTING DATA ##########################################
 

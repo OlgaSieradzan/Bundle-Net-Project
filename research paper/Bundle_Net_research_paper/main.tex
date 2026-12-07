@@ -9,13 +9,14 @@
 \usepackage{float}
 \usepackage{graphicx}
 \usepackage[table]{xcolor}
+\usepackage{amsmath}
 
 
 \usepackage[backend=biber]{biblatex}
 
 \addbibresource{bibliography.bib}
 
-\title{Bundle-Net research paper}
+\title{BunDLe-Net research paper}
 \author{Olga Sieradzan}
 \date{October 2026}
 
@@ -80,13 +81,13 @@ Considering the findings from the described studies, this research aims to fill 
 
 \section{Empirical Results}
 
-The Explainable AI (XAI) attribution methods were evaluated across four configurations of the Bunddle-net model's hyperparameter $\gamma \in \{0.7, 0.8, 0.9, 0.95\}$. The $\gamma$ parameter controls the relative weight of the loss functions, balancing the behavioral loss against the Markovian latent dynamics loss; higher values of $\gamma$ place greater emphasis on reconstructing behavioral outputs. Using the interactive dashboard, we evaluated four distinct research hypotheses to assess model behavior and interpretability.  For the analysis the results with $\gamma$ equal to 0.9 were used, however additional analysis across diffrent gammas is included at the end of the section. 
+The Explainable AI (XAI) attribution methods were evaluated across four configurations of the BunDLe-Net model's hyperparameter $\gamma \in \{0.7, 0.8, 0.9, 0.95\}$. The $\gamma$ parameter controls the relative weight of the loss functions, balancing the behavioral loss against the Markovian latent dynamics loss; higher values of $\gamma$ place greater emphasis on reconstructing behavioral outputs. Using the interactive dashboard, we evaluated four distinct research hypotheses to assess model behavior and interpretability.  For the analysis the results with $\gamma$ equal to 0.9 were used, however additional analysis across diffrent gammas is included at the end of the section. 
 
 \subsection{What neurons are most important for each behavioral state?}
 
-From a neurobiological standpoint, the underlying ground truth for this question is well-established: Kato et al. (2015) \cite{kato2015global} demonstrated that distinct motor behaviors in \textit{C. elegans} are driven by specific, coordinated subgroups of neurons (e.g., forward locomotion is primarily driven by AVB interneurons and RIB neurons), with high consistency across individual worms. However, whether a deep generative model like Bunddle-net faithfully mirrors this biological reality remains an open question. Evaluating this hypothesis directly addresses model alignment and trustworthiness, identified by Mathis and Mathis (2026) \cite{mathis2026joint} as critical prerequisites for deploying joint brain–behavior AI models. Specifically, we test whether feature attribution profiles for a given behavior remain highly correlated across individual worms, which would point out that model is generalizing,
+From a neurobiological standpoint, the underlying ground truth for this question is well-established: Kato et al. (2015) \cite{kato2015global} demonstrated that distinct motor behaviors in \textit{C. elegans} are driven by specific, coordinated subgroups of neurons (e.g., forward locomotion is primarily driven by AVB interneurons and RIB neurons), with high consistency across individual worms. However, whether a deep generative model like BunDLe-Net faithfully mirrors this biological reality remains an open question. Evaluating this hypothesis directly addresses model alignment and trustworthiness, identified by Mathis and Mathis (2026) \cite{mathis2026joint} as critical prerequisites for deploying joint brain–behavior AI models. Specifically, we test whether feature attribution profiles for a given behavior remain highly correlated across individual worms, which would point out that model is generalizing,
 
-It is important to note that during the training of BunDLe-Net, a specific subset of neurons (AVAR, AVAL, SMDVR, SMDVL, SMDDR, SMDDL, RIBR, and RIBL) was deliberately excluded from the input data to prevent redundancy, given their direct role in behavioral classification. Consequently, while these neurons are biologically crucial for certain behaviors, they were absent from the input space, meaning the applied XAI methods could not assess or score their importance. In the Table I the excluded neurons are highlighted with a red color. 
+It is important to note that during the training of BunDLe-Net, a specific subset of neurons (AVAR, AVAL, SMDVR, SMDVL, SMDDR, SMDDL, RIBR, and RIBL) was deliberately excluded from the input data to prevent redundancy, given their direct role in behavioral classification. Consequently, while these neurons are biologically crucial for certain behaviors, they were absent from the input space, meaning the applied XAI methods could not assess or score their importance. In the Table 1 the excluded neurons are highlighted with a red color. 
 
 \begin{table}[H]
     \centering
@@ -130,7 +131,7 @@ To quantitatively validate that this
 of the model rather than being an artifact of the explainer,
 we conducted a Retain-And-Retrain (RAR) evaluation following the protocol introduced
 by Rahman et al. (2022) \cite{rahman2022interpreting}. Strikingly, when restricting
-the input space to only the top 10\% most salient neurons, the model maintained an accuracy of 95\% or higher. 
+the input space to only the top 10\% most salient neurons and retraining the modelonly on that subset of neurons, the model maintained an accuracy of 95\% or higher. 
 
 This computational sparsity aligns perfectly with fundamental principles
 of systems neuroscience. As highlighted by Cunningham and Yu (2014) \cite{cunningham2014dimensionality},
@@ -154,7 +155,7 @@ neural core using rank-aware and Top-$k$ metrics.
 
 \subsubsection{Overall comparison}
 
-In tables below the results of XAI methods are presented. Each table corresponds to one behavior. Note that neurons idetified as most importnat by Kato et al. are highlighted in the bold blue color. 
+In tables below the results of XAI methods are presented. Each table corresponds to one behavior. Note that neurons identified as most important by Kato et al. are highlighted in the bold blue color. 
 
 \newcommand{\kato}[1]{\textcolor{blue}{\textbf{#1}}}
 
@@ -447,9 +448,9 @@ and the Rank-Biased Overlap (RBO) coefficient \cite{webber2010similarity}.
 
 
 
-\subsubsection{Correlation between worms}
+\subsubsection{Difference in performance between worms}
 
-As stated by Mathis and Mathis (2026) \cite{mathis2026joint}, joint-modeling model should perform similar across different subjects so we are assured that it generalized the behaviour of the brain, To test that the inter-worm correlation was calculated. The results for 10 unique worm pairs were shown in the table 9 below. The `Mean $\rho \pm$ SD' columns display the average correlation coefficient and standard deviation. The `Sig. Pairs' columns indicate the number of pairs that achieved statistical significance ($p < 0.05$)
+As stated by Mathis and Mathis (2026) \cite{mathis2026joint}, joint-modeling model should perform similar across different subjects so we are assured that it generalized the behaviour of the brain, To test that the inter-worm correlation was calculated. The results for 10 unique worm pairs were shown in the Table 9 below. The `Mean $\rho \pm$ SD' columns display the average correlation coefficient and standard deviation. The `Sig. Pairs' columns indicate the number of pairs that achieved statistical significance ($p < 0.05$)
 
 \begin{table}[H]
     \centering
@@ -521,7 +522,7 @@ This is a highly positive outcome, suggesting that BunDLe-Net's predictions are 
 biological trends rather than the idiosyncratic noise of individual worms brains. Moreover, results occurring mostly
  in the 0.30--0.40 range are well-supported by the concept of neural degeneracy \cite{edelman2001degeneracy}.
 A Top-10 Jaccard value in this range indicates that, on average, 3 to 4 neurons in the top ranking are shared across worms,
-while the rest vary. This clearly demonstrates that while executing the same behavior, different worms rely on the same 3 to 4 core command neurons,
+while the remaining neurons vary. This clearly demonstrates that while executing the same behavior, different worms rely on the same 3 to 4 core command neurons,
 alongside different subsets of auxiliary neurons. This perfectly illustrates neural degeneracy, empirical evidence for which in \textit{Caenorhabditis elegans}
 is reported by Trojanowski et al. (2014) \cite{trojanowski2014neural}.
 
@@ -534,7 +535,7 @@ for a single pair of worms. Points above the diagonal indicate SHAP is higher th
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.95\textwidth]{plot_3.png} 
-    \caption{Compassion of SHAP and IG results consistency between worms per each behaviour}
+    \caption{Comparison of SHAP and IG results consistency between worms per each behaviour}
     \label{fig:wykres3}
 \end{figure}
 
@@ -547,7 +548,7 @@ Nevertheless findings suggest that SHAP performs much better in filtering out bi
 
 
 
-\subsubsection{Correlation between behaviours}
+\subsubsection{Difference in performance between behaviours}
 
 In their whole-brain imaging study, Kato et al. (2015) \cite{kato2015global} demonstrated
 that the primary mode of neural variance (PC1) separates forward and backward locomotion.
@@ -702,15 +703,19 @@ default nature of forward locomotion in \textit{C. elegans}. It implies the exis
 rather than completely replace. Similarly, within the family of reverse movements (\textit{Reverse-1}, \textit{Reverse-2}, \textit{Sustained Reversal}),
 the internal consistency does not stand out as uniquely high compared to other cross-behavior pairs. 
 
-Instead, the highest feature overlaps in the SHAP evaluation are observed among
-\textit{Slowing}, \textit{Dorsal Turn}, and \textit{Ventral Turn} movements.
-Most strikingly, there is a sharp divergence between the two explainer methods for
-specific behavioral pairs. Pairings that yield the highest consistency under SHAP, such as \textit{Dorsal Turn} vs. \textit{Ventral Turn} (RBO of 0.77), or \textit{Reverse-1} vs. \textit{Dorsal Turn}, 
-simultaneously exhibit some of the lowest overlap scores when evaluated with IG.
-This stark contrast suggests that SHAP successfully identifies the shared underlying 
-command structure of complex directional transitions, whereas IG is highly susceptible 
-to biological noise and struggles to maintain attribution stability across 
-structurally related states. 
+Instead, the highest feature overlaps in the SHAP evaluation are observed among 
+\textit{Slowing}, \textit{Dorsal Turn}, \textit{Ventral Turn}, and \textit{Reverse-1}. 
+This connection is biologically expected: according to Kato et al. (2015) \cite{kato2015global}, 
+reversals and directional turns are connected, 
+as a reversal is sequentially coupled to deep head turns (such as dorsal or ventral omega turns) 
+to facilitate reorientation. Most strikingly, there is a sharp divergence between the two explainer methods
+for specific behavioral pairs. Pairings that yield the highest consistency under SHAP, such as \textit{Dorsal Turn} vs. 
+\textit{Ventral Turn} (RBO of 0.77) or \textit{Reverse-1} vs. 
+\textit{Dorsal Turn}, simultaneously exhibit some of the lowest overlap scores
+when evaluated with IG. This stark contrast suggests that SHAP successfully 
+identifies the shared underlying command structure and transitional manifold of 
+complex directional maneuvers, whereas IG remains susceptible to baseline path-integration noise, 
+struggling to preserve attribution stability across functionally coupled behavioral states.
 
 However, since those are only averaged results, valuable insight might come from also considering variance
 of the results. In the Figure 4, we decided to show boxplots of each pair of behaviours consistency for SHAP and IG vaules. 
@@ -718,7 +723,7 @@ of the results. In the Figure 4, we decided to show boxplots of each pair of beh
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.95\textwidth]{plot_4.png} 
-    \caption{Compassion of SHAP and IG results consistency between behaviours per each worm}
+    \caption{Comparison of SHAP and IG results consistency between behaviours per each worm}
     \label{fig:wykres4}
 \end{figure}
 
@@ -768,13 +773,297 @@ outperforms Integrated Gradients (IG), yielding higher and much more
 stable results.
 
 
-
-
-
-
-
-
 \subsection{When the most importnat neurons are working?}
+
+Post-hoc XAI methods not only reveal \textit{which} features contribute most strongly 
+to model predictions, but also provide temporal resolution regarding when each neuron exerts 
+its greatest influence. Because neural recordings exhibit strong temporal and inter-neuronal 
+correlations, identifying these critical time windows is essential—and potentially more 
+informative than relying solely on static, recording-wide average rankings per 
+behavior or individual. 
+
+The temporal dynamics of \textit{C. elegans} 
+neurons are well characterized. Rather than exhibiting uniform, linear activation, 
+key neurons display distinct temporal profiles organized into a cyclical sequence of 
+sustained states (LOW and HIGH plateaus) and sharp, phase-locked transitions 
+(RISE and FALL phases) \cite{kato2015global}. 
+Specifically, while command interneurons such as AVB and RIB 
+maintain continuous activity correlated with forward locomotion, 
+reversal-promoting neurons (AVA, AVE, RIM) remain in a stable low state 
+during forward crawling and exhibit sharp rises aligned with reversal onset, 
+followed by sustained high plateaus during prolonged reversals. Furthermore, 
+specific neurons show predictive timing relative to behavioral switches, for instance, 
+AIB transients and the decay of AVB/RIB activity precede forward-to-reversal transitions 
+by approximately 1\~s, whereas head motor neurons such as SMDV fire transiently and 
+selectively during post-reversal ventral turns \cite{kato2015global}. 
+Importantly, Kato et al. \cite{kato2015global} also noted that the 
+absence of activity in specific neurons at transition windows acts as a 
+meaningful distinguishing feature of brain-state dynamics. 
+
+To assess whether 
+BunDLe-Net captures these biologically realistic temporal signatures, 
+we first performed a visual inspection of the attribution trajectories. 
+Figures 5 and 6 compare raw calcium activations against Integrated Gradients and 
+SHAP scores over time for the top 8 Forward-ranked neurons in Worm 0, selected according to SHAP and IG, respectively.
+
+\subsubsection{Visual inspection}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{plot_5.png} 
+    \caption{Comparison of SHAP and IG results throught time for top 8 neurons for behaviour Forward chosen by SHAP}
+    \label{fig:wykres5}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{plot_6.png} 
+    \caption{Comparison of SHAP and IG results throught time for top 8 neurons for behaviour Forward chosen by IG}
+    \label{fig:wykres6}
+\end{figure}
+
+
+While examining Figures 5 and 6, it is
+evident that both raw neuronal activations and XAI attribution scores exhibit similar
+temporal dynamics, characterized by sharp, short-lived peaks interspersed with periods
+of low or zero activity. This effect is sharper in the IG plot, the results for SHAP seems sustain higher value for longer time.
+
+Moreover, these temporal profiles support our earlier claim that behavioral
+states are not always driven by high neuronal firing; rather, the absence of activity can be equally
+informative. A prime example of this phenomenon is the Forward state (marked in dark purple).
+During these intervals (e.g., around frames 2000--2170), the RIMR and RIML neurons, 
+which are typically associated with reversals, exhibit virtually no raw activation. Nevertheless, SHAP assigns them
+strong positive attributions (dark red), indicating that their silence serves as critical evidence
+supporting forward locomotion.
+
+In contrast, the Integrated Gradients (IG) attributions appear noticeably sparser in
+time, with substantially more near-zero (white) regions across the recordings. 
+This discrepancy stems from the mathematical formulation of IG using the mean neuronal 
+activity as a baseline ($\bar{x}$). Because neuronal firing in \textit{C. elegans} is 
+relatively sparse, the mean baseline $\bar{x}$ lies close to zero for many neurons. 
+Consequently, during periods of silence ($x \approx 0$) or near-average activity 
+($x \approx \bar{x}$), the scaling factor $(x - \bar{x})$ remains small, suppressing 
+the resulting IG scores compared to high-amplitude firing peaks. Furthermore, IG 
+integrates gradients along a straight path from a single averaged reference point, 
+whereas SHAP evaluates feature contributions against a full background distribution of 
+real neural states. As a result, IG frequently produces extremely narrow, high-magnitude 
+spikes even when raw neuronal activity is relatively low, as seen for \texttt{RMED} in 
+Figure 6 (e.g., near frames 600, 1000, and 2170). Notably, these sharp spikes 
+align closely with behavioral state transitions (such as the shift from \textit{Forward} to 
+\textit{Slowing}), suggesting that while SHAP captures both sustained state maintenance and 
+inhibitory silence, IG is predominantly sensitive to rapid signal deviations from the mean that 
+trigger transitions between behaviors.
+ 
+\subsubsection{Sensitivity analysis}
+
+To further investigate those claims, and back them up with quantativve results, the silece ratio and transition ration was calculated.
+
+\begin{equation}
+    R_{\text{silence}}(i) = \frac{\operatorname{mean}_{t \in T_{\text{low}, i}} \left( |\phi_{i,t}| \right)}{\operatorname{mean}_{t \in \{1, \dots, T\}} \left( |\phi_{i,t}| \right)}
+    \label{eq:silence_ratio}
+\end{equation}
+
+\begin{equation}
+    R_{\text{trans}}(i) = \frac{\operatorname{mean}_{t \in T_{\text{trans}}} \left( |\phi_{i,t}| \right)}{\operatorname{mean}_{t \in T_{\text{steady}}} \left( |\phi_{i,t}| \right)}
+    \label{eq:transition_ratio}
+\end{equation}
+
+where $\phi_{i,t}$ denotes the attribution score (SHAP or IG) for neuron $i$ at time frame $t$, $T$ is the
+total number of frames, and $T_{\text{low}, i} = \{t \mid x_{i,t} \le P_{10}(x_i)\}$ represents the subset of
+frames in which the raw activation $x_{i,t}$ falls below its 10th percentile. Similarly, $T_{\text{trans}}$
+denotes the set of frames within a $\pm w$ window around behavioral state transitions ($b_t \neq b_{t-1}$), 
+while $T_{\text{steady}} = \{1, \dots, T\} \setminus T_{\text{trans}}$ comprises the remaining steady-state 
+frames. Both ratios are averaged across the top-$k$ most salient neurons for each worm.
+
+The salient ration outcome tells us what mean value gave out the XAI method during silent periods compared to mean overall. If the Silent ration is 
+higher than 1, it means that XAI method treat silet periods also as a valuable sign. 
+
+The transition ratio tells us mean value druring transition period (+/- x steps from trasition) compared to sustained behaviours periods. If the transition ratio is higher than 1, it means 
+that XAI method during transition period yields higher values than in sustained behaviours periods. 
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{l cccc}
+        \toprule
+        \textbf{Method} & $P_{5}$ & $P_{10}$ & $P_{15}$ & $P_{20}$ \\
+        \midrule
+        \textbf{SHAP} & $1.199 \pm 0.032$ & $1.154 \pm 0.025$ & $1.114 \pm 0.034$ & $1.081 \pm 0.035$ \\
+        \textbf{IG}   & $0.120 \pm 0.032$ & $0.156 \pm 0.040$ & $0.180 \pm 0.039$ & $0.201 \pm 0.037$ \\
+        \bottomrule
+    \end{tabular}
+    \caption{Silence Retention Ratio ($R_{\text{silence}}$) across different activation percentile thresholds ($P_5$--$P_{20}$), reported as Mean $\pm$ SD across all five worms (Top-10 neurons).}
+    \label{tab:silence_ratio_thresholds}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{l cccc}
+        \toprule
+        \textbf{Method} & $\pm 2$ frames & $\pm 5$ frames & $\pm 10$ frames & $\pm 15$ frames \\
+        \midrule
+        \textbf{SHAP} & $1.018 \pm 0.113$ & $1.056 \pm 0.150$ & $1.119 \pm 0.215$ & $1.189 \pm 0.260$ \\
+        \textbf{IG}   & $1.344 \pm 0.194$ & $1.427 \pm 0.248$ & $1.650 \pm 0.398$ & $0.000 \pm 0.665$ \\
+        \bottomrule
+    \end{tabular}
+    \caption{Transition-to-Steady Ratio ($R_{\text{trans}}$) across different transition window widths ($\pm 2$ to $\pm 15$ frames), reported as Mean $\pm$ SD across all five worms (Top-10 neurons).}
+    \label{tab:transition_ratio_thresholds}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{plot_7.png} 
+    \caption{Comparison of Silet ratio for SHAP and IG across 5 worms}
+    \label{fig:wykres7}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{plot_8.png} 
+    \caption{Comparison of Transition ratio for SHAP and IG across 5 worms}
+    \label{fig:wykres8}
+\end{figure}
+
+These quantitative diagnostics strongly corroborate our earlier visual observations. 
+For the Silence Retention Ratio ($R_{\text{silence}}$), the gap between the two methods is substantial: 
+SHAP values remain consistently above the baseline ($y = 1.0$) even up to the 20th percentile threshold, 
+demonstrating that periods of neuronal silence carry higher-than-average predictive weight. In contrast, 
+Integrated Gradients (IG) remains severely suppressed, reaching a highest mean value of only 0.201 at $P_{20}$. 
+Although this gap narrows slightly as the activation percentile threshold increases, the separation between the 
+two methods remains pronounced across all tested settings.
+
+For the Transition-to-Steady Ratio ($R_{\text{trans}}$), 
+the contrast between methods is less extreme, yet IG consistently 
+exhibits higher ratios than SHAP across every transition window width. 
+Furthermore, the inter-subject variance for IG expands considerably as the 
+window widens, reaching a ratio as high as 2.89 for Worm 4 at a $\pm 15$-frame 
+window, whereas SHAP remains comparatively stable and closer to unity.
+
+\subsubsection{Temporal Density analysis}
+
+To add broarder aspect to the analysis we also decided to incorporate temporal 
+density of the SHAP and IG attributions. Following the methodology introduced by 
+Rahman et al. (2022) \cite{rahman2022interpreting}, temporal density is defined as 
+the number of features (neurons) at each time frame that fall within the top 5\% 
+of attribution values, allowing us to evaluate whether the model relies on transient, 
+localized bursts or uniform, sustained activity. To quantify this temporal profile, 
+we computed the Earth Mover's Distance (EMD) between the empirical temporal density 
+of each attribution map and a uniform density function; larger EMD values indicate spiky, 
+temporally focal dynamics, whereas smaller values reflect a flatter, 
+sustained distribution across time \cite{rahman2022interpreting}. This allows us to compare whether
+BunDLe-net can mirror the fazed nature of neurons activisty described in literature.  Additionally
+the EDM was also calculated for Raw activity to have a biological baseline to compare to.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{l ccc}
+        \toprule
+        \textbf{Threshold} & \textbf{Raw Activation} & \textbf{SHAP} & \textbf{Integrated Gradients} \\
+        \midrule
+        Top 5\%  & $0.0688 \pm 0.0323$ & $0.0128 \pm 0.0061$ & $0.0320 \pm 0.0263$ \\
+        Top 10\% & $0.0549 \pm 0.0287$ & $0.0135 \pm 0.0060$ & $0.0320 \pm 0.0260$ \\
+        \bottomrule
+    \end{tabular}
+    \caption{Temporal concentration of top salient features measured by Earth Mover's Distance (EMD) against a uniform distribution, reported as Mean $\pm$ SD across all five worms.}
+    \label{tab:temporal_emd}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{plot_9.png} 
+    \caption{Comparison of EDM for SHAP, IG and Raw Activity across 5 worms}
+    \label{fig:wykres9}
+\end{figure}
+
+The results of the temporal density analysis 
+align closely with our previously stated conclusions. 
+Raw neuronal activity is characterized by shorter peaks of 
+higher intensity, yielding the highest EMD values. SHAP does 
+not mirror this burst-like distribution completely; because it 
+also uses silent periods as a proxy for behavioral state 
+selection, its top attributions are distributed more uniformly 
+over time (resulting in the lowest EMD). In contrast, IG values 
+yield higher EMD scores because, as noted earlier, its attributions 
+rely primarily on moments where neuronal activity deviates significantly 
+above the mean baseline.
+
+
+
+\subsubsection{Summary}
+
+The main goal of this section was to assess 
+whether BunDLe-Net mirrors the temporal nature of neuronal activity, specifically, 
+short firing peaks interspersed with longer periods of low activity. The analysis 
+confirms this hypothesis: both visual inspection and quantitative results show that, 
+for the most part, these temporal dynamics are faithfully captured by the model. 
+However, these outcomes do not hold uniformly across all attribution methods, 
+particularly for Integrated Gradients (IG). While Kato et al. (2015) \cite{kato2015global} 
+highlighted that the absence of neural activity also carries meaningful information, 
+IG failed to capture this phenomenon almost completely.
+
+These results introduce a degree of interpretive ambiguity regarding what constitutes the 
+most biologically faithful behavior: is it preferable for BunDLe-Net to base its predictions 
+on the entire recording with more uniformly distributed attributions (capturing both activity 
+and silence), or to rely more heavily on sharp activation peaks?
+
+Ultimately, these discrepancies likely reveal more about the limitations of the 
+explanation methods themselves than about BunDLe-Net, given that comparing raw neuronal 
+activity against SHAP and IG yielded starkly different temporal profiles.
+
+\subsection{Comparative Evaluation of Post-Hoc XAI Methods}
+
+An additional goal of this study is to evaluate and compare the performance of the chosen 
+post-hoc XAI methods. Beyond verifying the reliability of our findings, this comparison 
+provides practical guidance for future interpretability research on neural manifolds. As a 
+first step, we assess cross-method alignment to determine whether both methods consistently 
+uncover underlying biological structure rather than fitting to noise \cite{sarcevic2026comparing}.
+
+
+\subsubsection{Cross-Method Agreement}
+
+Cross-method agreement is evaluated by measuring the consistency between the neuron 
+importance rankings produced by SHAP and Integrated Gradients (IG) within each subject.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{l cc}
+        \toprule
+        \textbf{Behavior} & \textbf{Cross-Method RBO ($p=0.9$)} & \textbf{Cross-Method Top-10 Jaccard} \\
+        \midrule
+        \textbf{Global (All states)} & $\mathbf{0.726 \pm 0.151}$ & $\mathbf{0.620 \pm 0.124}$ \\
+        \midrule
+        Dorsal turn        & $0.547 \pm 0.078$ & $0.438 \pm 0.136$ \\
+        Forward            & $0.455 \pm 0.189$ & $0.309 \pm 0.127$ \\
+        No state           & $0.356 \pm 0.115$ & $0.323 \pm 0.111$ \\
+        Reverse-1          & $0.518 \pm 0.121$ & $0.415 \pm 0.104$ \\
+        Reverse-2          & $0.508 \pm 0.091$ & $0.479 \pm 0.128$ \\
+        Sustained reversal & $0.569 \pm 0.164$ & $0.415 \pm 0.104$ \\
+        Slowing            & $0.405 \pm 0.134$ & $0.312 \pm 0.149$ \\
+        Ventral turn       & $0.596 \pm 0.111$ & $0.495 \pm 0.060$ \\
+        \bottomrule
+    \end{tabular}
+    \caption{Cross-method ranking agreement between SHAP and Integrated Gradients (IG) across all five worms (Mean $\pm$ SD).}
+    \label{tab:cross_method_agreement}
+\end{table}
+
+The cross-method ranking agreement results align closely with our previous findings. 
+At the global level (across all states combined), SHAP and IG exhibit strong agreement 
+($\text{RBO} = 0.726$, $\text{Top-10 Jaccard} = 0.620$), confirming that both methods identify 
+a largely overlapping core of salient neurons. However, consistency drops substantially when 
+evaluated on individual behavioral states. While low alignment in the \textit{No state} 
+category ($\text{RBO} = 0.356$) is expected---as no single set of neurons dominates 
+undefined periods---the agreement also declines notably for structured behaviors such as 
+\textit{Slowing} ($\text{RBO} = 0.405$) and \textit{Forward} ($\text{RBO} = 0.455$).
+
+This divergence stems primarily from the lower stability of Integrated Gradients. 
+Because IG is more sensitive to baseline selection and fails to capture periods of 
+neuronal silence, its state-specific rankings exhibit higher variance than those of SHAP, 
+thereby reducing overall cross-method alignment.
+
+\newpage
 
 \printbibliography
 

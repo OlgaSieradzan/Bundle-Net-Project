@@ -7,6 +7,25 @@ from dash import dash_table
 from scipy.stats import spearmanr
 from plotly.subplots import make_subplots
 
+def compute_rbo(list1, list2, p=0.9):
+    """Rank-Biased Overlap dla dwóch list rankingowych tej samej długości."""
+    n = min(len(list1), len(list2))
+    s1, s2 = set(), set()
+    rbo_sum = 0.0
+    for d in range(1, n + 1):
+        s1.add(list1[d - 1])
+        s2.add(list2[d - 1])
+        overlap = len(s1.intersection(s2)) / d
+        rbo_sum += (p ** (d - 1)) * overlap
+    return (1 - p) * rbo_sum
+
+def compute_jaccard(list1, list2, k=10):
+    """Top-k Jaccard Similarity."""
+    s1, s2 = set(list1[:k]), set(list2[:k])
+    return len(s1.intersection(s2)) / len(s1.union(s2))
+
+
+
 def inter_worm_corr(target_behavior, target_metric, num_worms=5, top_k=10, rbo_p=0.9):
     # 1. Ładowanie danych
     _, _, _, _, behavior_names, _, _, _ = load_all_data(worm_idx=0, precomputed_data_path=DATA_PATH, xai_matrices_path=XAI_PATH)
@@ -55,21 +74,6 @@ def inter_worm_corr(target_behavior, target_metric, num_worms=5, top_k=10, rbo_p
     rbo_vals = []
     jaccard_vals = []
 
-    # --- FUNKCJE POMOCNICZE ---
-    def compute_rbo(l1, l2, p):
-        if not l1 or not l2: return 0.0
-        agreement = 0.0
-        for d in range(1, min(len(l1), len(l2)) + 1):
-            set1 = set(l1[:d])
-            set2 = set(l2[:d])
-            a_d = len(set1.intersection(set2)) / d
-            agreement += (p ** (d - 1)) * a_d
-        return (1 - p) * agreement
-
-    def compute_jaccard(l1, l2, k):
-        s1, s2 = set(l1[:k]), set(l2[:k])
-        if not s1 and not s2: return 1.0
-        return len(s1.intersection(s2)) / len(s1.union(s2))
     # ---------------------------
 
     # 2. Obliczanie metryk każdy z każdym
@@ -138,6 +142,29 @@ def inter_worm_corr(target_behavior, target_metric, num_worms=5, top_k=10, rbo_p
     fig.update_yaxes(autorange="reversed") # Ustawia W0 na górze, W4 na dole
     
     return fig, stats_table
+
+
+
+def compute_cross_method_agreement(shap_matrix, ig_matrix, b_flat, beh_idx, p=0.9, k=10):
+    """Liczy RBO i Top-k Jaccard między SHAP a IG dla całego nagrania ('ALL') lub wybranego zachowania."""
+    if beh_idx == 'ALL':
+        mask = np.ones(len(b_flat), dtype=bool)
+    else:
+        mask = (b_flat == int(beh_idx))
+        
+    if not np.any(mask):
+        return "Brak", "Brak"
+        
+    shap_imp = np.mean(np.abs(shap_matrix[mask]), axis=0)
+    ig_imp = np.mean(np.abs(ig_matrix[mask]), axis=0)
+    
+    rank_shap = np.argsort(shap_imp)[::-1]
+    rank_ig = np.argsort(ig_imp)[::-1]
+    
+    rbo_val = compute_rbo(rank_shap, rank_ig, p=p)
+    jacc_val = compute_jaccard(rank_shap, rank_ig, k=k)
+    
+    return f"{rbo_val:.3f}", f"{jacc_val:.3f}"
 
 
 def behaviour_corr(target_worm, target_metric, top_k=10, rbo_p=0.9):
@@ -846,3 +873,65 @@ def generate_inter_behavior_variance_matrix(num_worms=5, rbo_p=0.9):
     )
 
     return fig
+
+
+
+def generate_cross_method_summary_table(num_worms=5, p=0.9, k=10, behavior_names=None):
+    """
+    Liczy średnie ± SD dla Cross-Method Agreement (SHAP vs IG):
+    RBO oraz Top-k Jaccard po wszystkich robakach, dla całego nagrania (Global) i każdego zachowania.
+    """
+    records = []
+
+    for w in range(num_worms):
+        _, b_, shap_matrix, ig_matrix, _, _, _, _ = load_all_data(
+            worm_idx=w,
+            precomputed_data_path=DATA_PATH,
+            xai_matrices_path=XAI_PATH
+        )
+        b_flat = b_.flatten()
+        unique_behs = np.unique(b_flat)
+
+        # Lista stanów do policzenia: Global ('ALL') + wszystkie obecne zachowania
+        states = [('ALL', np.ones(len(b_flat), dtype=bool))]
+        for beh in unique_behs:
+            label = behavior_names.get(int(beh), f"Behavior {int(beh)}") if behavior_names else f"Behavior {int(beh)}"
+            states.append((label, b_flat == beh))
+
+        for label, mask in states:
+            if not np.any(mask):
+                continue
+
+            shap_imp = np.mean(np.abs(shap_matrix[mask]), axis=0)
+            ig_imp = np.mean(np.abs(ig_matrix[mask]), axis=0)
+
+            rank_shap = np.argsort(shap_imp)[::-1]
+            rank_ig = np.argsort(ig_imp)[::-1]
+
+            records.append({
+                'Behavior': 'Global (All states)' if label == 'ALL' else label,
+                'RBO': compute_rbo(rank_shap, rank_ig, p=p),
+                'Jaccard': compute_jaccard(rank_shap, rank_ig, k=k)
+            })
+
+    df = pd.DataFrame(records)
+
+    # Agregacja do Mean ± SD
+    summary = df.groupby('Behavior', sort=False).agg(
+        RBO_mean=('RBO', 'mean'),
+        RBO_std=('RBO', 'std'),
+        Jacc_mean=('Jaccard', 'mean'),
+        Jacc_std=('Jaccard', 'std')
+    ).reset_index()
+
+    result_df = pd.DataFrame({
+        'Behavior': summary['Behavior'],
+        f'Cross-Method RBO (p={p})': [f"{m:.3f} ± {s:.3f}" for m, s in zip(summary['RBO_mean'], summary['RBO_std'])],
+        f'Cross-Method Top-{k} Jaccard': [f"{m:.3f} ± {s:.3f}" for m, s in zip(summary['Jacc_mean'], summary['Jacc_std'])]
+    })
+
+    # Ustaw 'Global (All states)' jako pierwszy wiersz
+    is_global = result_df['Behavior'] == 'Global (All states)'
+    result_df = pd.concat([result_df[is_global], result_df[~is_global]], ignore_index=True)
+
+    return result_df
