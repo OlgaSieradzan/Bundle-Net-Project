@@ -363,6 +363,42 @@
       \verb 10.1073/pnas.231499798
       \endverb
     \endentry
+    \entry{grosmark2016diversity}{article}{}{}
+      \name{author}{2}{}{%
+        {{hash=609cc1c4ed95510e73fd1a534ee0a986}{%
+           family={Grosmark},
+           familyi={G\bibinitperiod},
+           given={Andres\bibnamedelima D},
+           giveni={A\bibinitperiod\bibinitdelim D\bibinitperiod}}}%
+        {{hash=72b0bf5742116fc6a342b11c06d067b4}{%
+           family={Buzsáki},
+           familyi={B\bibinitperiod},
+           given={György},
+           giveni={G\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {American Association for the Advancement of Science}%
+      }
+      \strng{namehash}{1f76af6ccaca7b09f5cf822b0f2dbd1a}
+      \strng{fullhash}{1f76af6ccaca7b09f5cf822b0f2dbd1a}
+      \strng{fullhashraw}{1f76af6ccaca7b09f5cf822b0f2dbd1a}
+      \strng{bibnamehash}{1f76af6ccaca7b09f5cf822b0f2dbd1a}
+      \strng{authorbibnamehash}{1f76af6ccaca7b09f5cf822b0f2dbd1a}
+      \strng{authornamehash}{1f76af6ccaca7b09f5cf822b0f2dbd1a}
+      \strng{authorfullhash}{1f76af6ccaca7b09f5cf822b0f2dbd1a}
+      \strng{authorfullhashraw}{1f76af6ccaca7b09f5cf822b0f2dbd1a}
+      \field{sortinit}{G}
+      \field{sortinithash}{32d67eca0634bf53703493fb1090a2e8}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Science}
+      \field{number}{6280}
+      \field{title}{Diversity in neural firing dynamics supports both rigid and learned hippocampal sequences}
+      \field{volume}{351}
+      \field{year}{2016}
+      \field{pages}{1440\bibrangedash 1443}
+      \range{pages}{4}
+    \endentry
     \entry{hurwitz2021building}{article}{}{}
       \name{author}{4}{}{%
         {{hash=8628512ae7121e24d62e6e551289f4d3}{%
@@ -443,6 +479,37 @@
       \field{year}{1999}
       \field{pages}{429\bibrangedash 439}
       \range{pages}{11}
+    \endentry
+    \entry{jaccard1912distribution}{article}{}{}
+      \name{author}{1}{}{%
+        {{hash=c4a98c7a2913792b5501ecdcb067315d}{%
+           family={Jaccard},
+           familyi={J\bibinitperiod},
+           given={Paul},
+           giveni={P\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {Wiley Online Library}%
+      }
+      \strng{namehash}{c4a98c7a2913792b5501ecdcb067315d}
+      \strng{fullhash}{c4a98c7a2913792b5501ecdcb067315d}
+      \strng{fullhashraw}{c4a98c7a2913792b5501ecdcb067315d}
+      \strng{bibnamehash}{c4a98c7a2913792b5501ecdcb067315d}
+      \strng{authorbibnamehash}{c4a98c7a2913792b5501ecdcb067315d}
+      \strng{authornamehash}{c4a98c7a2913792b5501ecdcb067315d}
+      \strng{authorfullhash}{c4a98c7a2913792b5501ecdcb067315d}
+      \strng{authorfullhashraw}{c4a98c7a2913792b5501ecdcb067315d}
+      \field{sortinit}{J}
+      \field{sortinithash}{b2f54a9081ace9966a7cb9413811edb4}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{New Phytologist}
+      \field{number}{2}
+      \field{title}{The distribution of the flora in the alpine zone. 1}
+      \field{volume}{11}
+      \field{year}{1912}
+      \field{pages}{37\bibrangedash 50}
+      \range{pages}{14}
     \endentry
     \entry{kato2015global}{article}{}{}
       \name{author}{8}{}{%
@@ -1255,6 +1322,47 @@
       \field{year}{2000}
       \field{pages}{2323\bibrangedash 2326}
       \range{pages}{4}
+    \endentry
+    \entry{rubner2000earth}{article}{}{}
+      \name{author}{3}{}{%
+        {{hash=ea0c3271d4cc83298f39d11a18843a51}{%
+           family={Rubner},
+           familyi={R\bibinitperiod},
+           given={Yossi},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=5c51dbff8f01c3b5f905da5777a9f5c8}{%
+           family={Tomasi},
+           familyi={T\bibinitperiod},
+           given={Carlo},
+           giveni={C\bibinitperiod}}}%
+        {{hash=03578abbf51650fbfaf563c532898f30}{%
+           family={Guibas},
+           familyi={G\bibinitperiod},
+           given={Leonidas\bibnamedelima J},
+           giveni={L\bibinitperiod\bibinitdelim J\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {Springer}%
+      }
+      \strng{namehash}{52059a42c0c86b3054c5e731b49dd925}
+      \strng{fullhash}{52059a42c0c86b3054c5e731b49dd925}
+      \strng{fullhashraw}{52059a42c0c86b3054c5e731b49dd925}
+      \strng{bibnamehash}{52059a42c0c86b3054c5e731b49dd925}
+      \strng{authorbibnamehash}{52059a42c0c86b3054c5e731b49dd925}
+      \strng{authornamehash}{52059a42c0c86b3054c5e731b49dd925}
+      \strng{authorfullhash}{52059a42c0c86b3054c5e731b49dd925}
+      \strng{authorfullhashraw}{52059a42c0c86b3054c5e731b49dd925}
+      \field{sortinit}{R}
+      \field{sortinithash}{5e1c39a9d46ffb6bebd8f801023a9486}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{International journal of computer vision}
+      \field{number}{2}
+      \field{title}{The earth mover's distance as a metric for image retrieval}
+      \field{volume}{40}
+      \field{year}{2000}
+      \field{pages}{99\bibrangedash 121}
+      \range{pages}{23}
     \endentry
     \entry{sarcevic2026comparing}{article}{}{}
       \name{author}{2}{}{%

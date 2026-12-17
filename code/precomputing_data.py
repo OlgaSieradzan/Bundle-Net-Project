@@ -137,6 +137,9 @@ def precompute_quality_metrics(num_worms, gamma_rate, precomputed_data_path, xai
         x_flat, b_, shap_matrix, ig_matrix, behavior_names, neuron_array, palette, model = load_all_data(worm_idx, precomputed_data_path, xai_matrices_path)
         
         all_metrics[str(worm_idx)] = {}
+
+        base_acc = evaluate_rar(x_flat, b_, shap_matrix, retain_percentage=1.0, epochs=1000, gamma_rate=gamma_rate)
+
         rar_global_shap = evaluate_rar(x_flat, b_, shap_matrix, retain_percentage=0.1, epochs = 1000, gamma_rate= gamma_rate) 
         rar_global_ig = evaluate_rar(x_flat, b_, ig_matrix, retain_percentage=0.1, epochs = 1000, gamma_rate= gamma_rate)
         corr_global, p_value_global = sperman_correlation_xai(shap_matrix, ig_matrix) 
@@ -155,6 +158,7 @@ def precompute_quality_metrics(num_worms, gamma_rate, precomputed_data_path, xai
             table_title_all = "No data"
 
         all_metrics[str(worm_idx)]['ALL'] = {
+            'base_acc': round(base_acc, 3),
             'rar_shap': round(rar_global_shap, 3),
             'rar_ig': round(rar_global_ig, 3),
             'corr': round(corr_global, 3),
@@ -217,17 +221,17 @@ def precompute_quality_metrics(num_worms, gamma_rate, precomputed_data_path, xai
 
 if __name__ == "__main__":
 
-    precompute_data_and_models(5, "C:/Users/olgas/GitHub/Bundle-Net-Project/dataset/c_elegans/NoStim_Data.mat", "precomputed_data_70", 0.7)
-    precompute_data_and_models(5, "C:/Users/olgas/GitHub/Bundle-Net-Project/dataset/c_elegans/NoStim_Data.mat", "precomputed_data_80", 0.8)
-    precompute_data_and_models(5, "C:/Users/olgas/GitHub/Bundle-Net-Project/dataset/c_elegans/NoStim_Data.mat", "precomputed_data_90", 0.9)
-    precompute_data_and_models(5, "C:/Users/olgas/GitHub/Bundle-Net-Project/dataset/c_elegans/NoStim_Data.mat", "precomputed_data_95", 0.95)
+    # precompute_data_and_models(5, "C:/Users/olgas/GitHub/Bundle-Net-Project/dataset/c_elegans/NoStim_Data.mat", "precomputed_data_70", 0.7)
+    # precompute_data_and_models(5, "C:/Users/olgas/GitHub/Bundle-Net-Project/dataset/c_elegans/NoStim_Data.mat", "precomputed_data_80", 0.8)
+    # precompute_data_and_models(5, "C:/Users/olgas/GitHub/Bundle-Net-Project/dataset/c_elegans/NoStim_Data.mat", "precomputed_data_90", 0.9)
+    # precompute_data_and_models(5, "C:/Users/olgas/GitHub/Bundle-Net-Project/dataset/c_elegans/NoStim_Data.mat", "precomputed_data_95", 0.95)
 
-    precompute_xai(5, "precomputed_data_70", "xai_matrices_70")
-    precompute_xai(5, "precomputed_data_80", "xai_matrices_80")
-    precompute_xai(5, "precomputed_data_90", "xai_matrices_90")
-    precompute_xai(5, "precomputed_data_95", "xai_matrices_95")
+    # precompute_xai(5, "precomputed_data_70", "xai_matrices_70")
+    # precompute_xai(5, "precomputed_data_80", "xai_matrices_80")
+    # precompute_xai(5, "precomputed_data_90", "xai_matrices_90")
+    # precompute_xai(5, "precomputed_data_95", "xai_matrices_95")
 
-    precompute_quality_metrics(5,0.7,  "precomputed_data_70", "xai_matrices_70")
+    precompute_quality_metrics(5, 0.7,  "precomputed_data_70", "xai_matrices_70")
     precompute_quality_metrics(5, 0.8, "precomputed_data_80", "xai_matrices_80")
     precompute_quality_metrics(5, 0.9, "precomputed_data_90", "xai_matrices_90")
     precompute_quality_metrics(5, 0.95, "precomputed_data_95", "xai_matrices_95")

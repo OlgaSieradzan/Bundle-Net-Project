@@ -13,51 +13,58 @@ from data_loader import load_all_data, DATA_PATH, XAI_PATH
 # Retain And Retrain (RAR) - Rahman et al. (2022)
 
 
-def evaluate_rar(x_windowed, b_labels, attributions, retain_percentage=0.10, epochs=200, device='cpu', gamma_rate = 0.7):
+def evaluate_rar(x_windowed, b_labels, attributions, retain_percentage=0.10, epochs=200, device='cpu', gamma_rate=0.7, train_ratio=0.8):
 
-    mean_attr = np.mean(np.abs(attributions), axis=0) 
-    num_neurons = len(mean_attr)
-    num_retain = max(1, int(num_neurons * retain_percentage))
-    top_indices = np.argsort(mean_attr)[-num_retain:]
 
-    X_train, Y_train = prep_data(x_windowed, b_labels)
+    X_all, Y_all = prep_data(x_windowed, b_labels)
 
-    X_retained = X_train[..., top_indices]
+    if retain_percentage >= 1.0:
+        X_retained = X_all
+    else:
+        mean_attr = np.mean(np.abs(attributions), axis=0)
+        num_neurons = len(mean_attr)
+        num_retain = max(1, int(num_neurons * retain_percentage))
+        top_indices = np.argsort(mean_attr)[-num_retain:]
+        X_retained = X_all[..., top_indices]
 
-    num_behaviors = len(np.unique(b_labels))
+
+    # Chronologiczny podział 80% train / 20% test (bez data leakage)
+    split_idx = int(len(X_retained) * train_ratio)
+    X_train, Y_train = X_retained[:split_idx], Y_all[:split_idx]
+    X_test, Y_test = X_retained[split_idx:], Y_all[split_idx:]
+
+    num_behaviors = len(np.unique(b_labels))  
     new_model = BunDLeNet(
-        latent_dim=3, 
-        num_behaviour=num_behaviors, 
-        input_shape=X_retained.shape
+        latent_dim=3,
+        num_behaviour=num_behaviors,
+        input_shape=X_train.shape
     ).to(device)
 
     train_model(
-        X_retained, Y_train, 
-        new_model, 
-        b_type='discrete', 
-        gamma=gamma_rate, 
-        learning_rate=0.001, 
+        X_train, Y_train,
+        new_model,
+        b_type='discrete',
+        gamma=gamma_rate,
+        learning_rate=0.001,
         n_epochs=epochs
     )
     new_model.eval()
-    
 
-    x_eval = X_retained[:, 0]
-
+    x_eval = X_test[:, 0]
     if isinstance(x_eval, np.ndarray):
         x_tensor = torch.tensor(x_eval, dtype=torch.float32).to(device)
     else:
         x_tensor = x_eval.clone().detach().to(device).float()
 
-    wrapper = BehaviorWrapper(new_model).eval()
+    wrapper = BehaviorWrapper(new_model).to(device).eval()
     with torch.no_grad():
         predictions = wrapper(x_tensor)
         predicted_classes = torch.argmax(predictions, dim=1)
-        true_labels_tensor = torch.tensor(Y_train, dtype=torch.long).to(device)
-            
+        true_labels_tensor = torch.tensor(Y_test, dtype=torch.long).to(device)
+
         correct = (predicted_classes == true_labels_tensor).sum().item()
         accuracy = correct / len(true_labels_tensor)
-        
+
     return accuracy
 
 

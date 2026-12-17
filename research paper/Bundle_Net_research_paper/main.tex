@@ -10,6 +10,7 @@
 \usepackage{graphicx}
 \usepackage[table]{xcolor}
 \usepackage{amsmath}
+\usepackage{amssymb}
 
 
 \usepackage[backend=biber]{biblatex}
@@ -79,9 +80,121 @@ Considering the findings from the described studies, this research aims to fill 
 
 \section{Dataset and methodology}
 
+\subsubsection{Dataset description}
+
+This research employs \textit{C. elegans} whole-brain calcium imaging data 
+from Kato et al. (2015) \cite{kato2015global}. 
+The dataset comprises recordings from five worms, each lasting approximately 
+18 minutes and containing up to 3,500 time samples across roughly 100 - 200 
+recorded neurons. To mitigate high-frequency noise in the raw neuronal traces, 
+a low-pass filter with a cut-off frequency of 0.07~Hz was applied. 
+Each recording is human annotated with eight discrete behavioral states: 
+forward, slowing, dorsal turn, ventral turn, no-state, sustained reversal, 
+reversal-1, and reversal-2. Because not all recorded neurons 
+could be anatomically identified, the results include both named 
+neurons and numbered (unidentified) neurons.
+
+\subsubsection{BunDLe-Net description}
+
+The Behavior and Dynamics Learning Network (BunDLe-Net) 
+\cite{kumar2023bunddle} is a deep learning framework designed for 
+neuronal manifold learning. It is built on the premise that a meaningful 
+neural manifold should capture state trajectories evolving as a Markov chain, 
+meaning that the current latent state is sufficient to predict the subsequent 
+state. Structurally, the architecture consists of two branches that jointly 
+optimize two complementary loss functions. 
+One branch projects raw neuronal activity into a low-dimensional 
+latent trajectory via a learned mapping $\tau$, from which future latent 
+states are predicted. The upper branch compares these predictions 
+against the true mapped future states to compute the Markovian loss. 
+Simultaneously, an behavioral loss is computed based on how accurately the 
+behavioral state can be predicted from the learned latent space. 
+By jointly minimizing these two objectives, BunDLe-Net produces 
+interpretable, behaviorally relevant embeddings that have been shown to 
+outperform established dimensionality reduction methods such as PCA, t-SNE, autoencoders, and CEBRA. 
+
+
+\subsubsection{Post-hoc XAI methods description}
+
+\textbf{SHapley Additive exPlanations (SHAP)} \cite{lundberg2017unified} is a post-hoc XAI method grounded in 
+cooperative game theory \cite{lundberg2017unified}. This theoretical 
+foundation enables the fair and consistent attribution of each feature's 
+contribution to a model's prediction. Specifically, for a model $f$ and an input instance $x$, 
+the Shapley value $\phi_i(f, x)$ quantifies the marginal contribution of feature $i$ averaged over 
+all possible feature subsets:
+
+\begin{equation}
+    \phi_i(f, x) = \sum_{S \subseteq N \setminus \{i\}} \frac{|S|! \left(|N| - |S| - 1\right)!}{|N|!} \left[ f\left(S \cup \{i\}\right) - f(S) \right]
+    \label{eq:shapley_value}
+\end{equation}
+
+\noindent where $N$ is the set of all input features, $S$ is a subset of 
+features excluding $i$, $|S|$ denotes the cardinality of subset $S$, and $f(S)$ represents 
+the model's prediction using only the features in $S$. 
+
+A key advantage of SHAP is its \textit{efficiency} (or local accuracy) 
+property, which guarantees that the sum of attributions across all features equals 
+the difference between the actual prediction $f(x)$ and the expected (baseline) 
+prediction $\mathbb{E}[f(X)]$:
+
+\begin{equation}
+    \sum_{i=1}^{|N|} \phi_i(f, x) = f(x) - \mathbb{E}[f(X)]
+    \label{eq:shap_efficiency}
+\end{equation}
+
+By aggregating these local attributions across an entire dataset, 
+SHAP seamlessly supports both local (per-sample) and global interpretability in deep 
+learning models. Because exact computation of Eq.~\eqref{eq:shapley_value} is computationally 
+intractable for high-dimensional neural data, practical implementations approximate Shapley 
+values using a background distribution of reference samples. However, even with this approximation, this method stays computationally expensive. 
+
+\textbf{Integrated Gradients (IG)} is a gradient-based post-hoc 
+XAI method that attributes a neural network's prediction to its input 
+features by integrating the gradients of the output with respect to the 
+input along a straight-line path from a chosen baseline to the actual 
+input \cite{sundararajan2017axiomatic}. By accumulating each feature's 
+contribution along this path, IG provides a measure of each feature's 
+overall influence on the prediction. Formally, for a model $f$, an 
+input vector $x$, and a baseline input $x'$, the integrated gradient for 
+the $i$-th feature is defined as:
+
+\begin{equation}
+    \text{IG}_i(x) = (x_i - x'_i) \times \int_{\alpha=0}^{1} \frac{\partial f\left(x' + \alpha (x - x')\right)}{\partial x_i} \, d\alpha
+    \label{eq:integrated_gradients}
+\end{equation}
+
+\noindent where $x_i$ is the $i$-th feature of the 
+input, $x'_i$ is the $i$-th feature of the baseline, $\alpha \in [0, 1]$ is an 
+interpolation scalar parameterizing the linear path from $x'$ to $x$, 
+and $\frac{\partial f}{\partial x_i}$ denotes the partial derivative 
+(gradient) of the model output with respect to the $i$-th feature.
+
+In practice, the integral in Eq.~\eqref{eq:integrated_gradients} is 
+approximated numerically using a Riemann sum over a finite number of steps. 
+Notably, because the attribution is scaled by $(x_i - x'_i)$, the choice of 
+baseline $x'$ (such as the mean neuronal activity used in this study) directly 
+governs which deviations are emphasized as salient.  
+
+\subsubsection{Evaluation framework description}
+
+To systematically assess the reliability and biological plausibility of the generated explanations, we employ a three-pillar evaluation framework:
+
+\begin{itemize}
+    \item \textbf{Faithfulness (RAR):} To verify that the identified neurons genuinely drive BunDLe-Net's predictions, we apply the Remove-and-Retrain (RAR) test proposed by Rahman \cite{rahman2022interpreting} evaluating model accuracy after progressively masking the top-ranked neurons.
+    \item \textbf{Ranking Consistency:} We quantify the stability of neuron importance rankings across three dimensions - inter-worm (across subjects), inter-behavior (across behavioral states), and cross-method (SHAP vs. IG) - using Rank-Biased Overlap \cite{webber2010similarity} (RBO, $p=0.9$) and Top-10 Jaccard similarity \cite{jaccard1912distribution}.
+    \item \textbf{Temporal Fidelity:} To assess whether attributions mirror the temporal dynamics of \textit{C. elegans} neural activity, we measure sensitivity to neuronal silence ($R_{\text{silence}}$), responsiveness to behavioral state switches ($R_{\text{trans}}$), and temporal concentration relative to a uniform distribution via Earth Mover's Distance (EMD) \cite{rubner2000earth}.
+\end{itemize}
+
+
 \section{Empirical Results}
 
-The Explainable AI (XAI) attribution methods were evaluated across four configurations of the BunDLe-Net model's hyperparameter $\gamma \in \{0.7, 0.8, 0.9, 0.95\}$. The $\gamma$ parameter controls the relative weight of the loss functions, balancing the behavioral loss against the Markovian latent dynamics loss; higher values of $\gamma$ place greater emphasis on reconstructing behavioral outputs. Using the interactive dashboard, we evaluated four distinct research hypotheses to assess model behavior and interpretability.  For the analysis the results with $\gamma$ equal to 0.9 were used, however additional analysis across diffrent gammas is included at the end of the section. 
+The Explainable AI (XAI) attribution methods were evaluated across four configurations of the BunDLe-Net model's 
+hyperparameter $\gamma \in \{0.7, 0.8, 0.9, 0.95\}$. The $\gamma$ parameter controls the relative weight 
+of the loss functions, balancing the behavioral loss against the Markovian 
+latent dynamics loss; higher values of $\gamma$ place greater emphasis on Markovian loss. 
+Using the interactive dashboard, we evaluated three distinct research hypotheses to assess model 
+behavior and interpretability.  For the analysis the results with $\gamma$ equal to 0.9 were used, 
+however additional analysis across diffrent gammas is included at the end of the section. 
 
 \subsection{What neurons are most important for each behavioral state?}
 
@@ -122,12 +235,12 @@ predictive weight, while the vast majority of neurons form a long tail of near-z
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.95\textwidth]{plot_1.png} 
-    \caption{Distribution of SHAP and IG values per neuron for a single recording (Worm I), illustrating the exponential decay in feature importance.}
+    \caption{Distribution of SHAP and IG values per neuron for a single recording (Worm I).}
     \label{fig:wykres2}
 \end{figure}
 
 To quantitatively validate that this
- sparse representation captures the true decision-making process
+sparse representation captures the true decision-making process
 of the model rather than being an artifact of the explainer,
 we conducted a Retain-And-Retrain (RAR) evaluation following the protocol introduced
 by Rahman et al. (2022) \cite{rahman2022interpreting}. Strikingly, when restricting
@@ -1012,6 +1125,34 @@ Ultimately, these discrepancies likely reveal more about the limitations of the
 explanation methods themselves than about BunDLe-Net, given that comparing raw neuronal 
 activity against SHAP and IG yielded starkly different temporal profiles.
 
+
+\subsection{Comparative Evaluation of Different $\gamma$ Parameter Values}
+
+The $\gamma$ hyperparameter governs the trade-off between BunDLe-Net's 
+two loss functions, with higher values placing greater weight on the 
+Markovian loss. To evaluate the sensitivity of BunDLe-Net's explainability to 
+this weighting, we examine four values of $\gamma$: $0.70$, $0.80$, $0.90$, and $0.95$. 
+The resulting models are compared across four dimensions using SHAP: 
+base classification accuracy, RAR accuracy, inter-worm ranking consistency, and Earth Mover's Distance (EMD) 
+for the top 5\% of neurons.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{c ccccc}
+        \toprule
+        $\boldsymbol{\gamma}$ & \textbf{Base Acc. (\%)} & \textbf{RAR Acc. (\%)} & \textbf{Inter-Worm RBO} & \textbf{Inter-Worm Jacc.} & \textbf{EDM Top 5\%} \\
+        \midrule
+        0.70 & $0.00 \pm 0.00$ & $0.00 \pm 0.00$ & $0.000 \pm 0.000$ & $0.000 \pm 0.000$ & $0.000 \pm 0.000$ \\
+        0.80 & $0.00 \pm 0.00$ & $0.00 \pm 0.00$ & $0.000 \pm 0.000$ & $0.000 \pm 0.000$ & $0.000 \pm 0.000$ \\
+        0.90 & $0.00 \pm 0.00$ & $0.00 \pm 0.00$ & $0.397 \pm 0.118$ & $0.339 \pm 0.091$ & $0.000 \pm 0.000$ \\
+        0.95 & $0.00 \pm 0.00$ & $0.00 \pm 0.00$ & $0.000 \pm 0.000$ & $0.000 \pm 0.000$ & $0.000 \pm 0.000$ \\
+        \bottomrule
+    \end{tabular}
+    \caption{Sensitivity analysis of BunDLe-Net explainability across different values of the $\gamma$ hyperparameter using SHAP (Mean $\pm$ SD across all five worms).}
+    \label{tab:gamma_comparison}
+\end{table}
+
 \subsection{Comparative Evaluation of Post-Hoc XAI Methods}
 
 An additional goal of this study is to evaluate and compare the performance of the chosen 
@@ -1062,6 +1203,75 @@ This divergence stems primarily from the lower stability of Integrated Gradients
 Because IG is more sensitive to baseline selection and fails to capture periods of 
 neuronal silence, its state-specific rankings exhibit higher variance than those of SHAP, 
 thereby reducing overall cross-method alignment.
+
+\subsubsection{Summary}
+
+To overly comapre all of the previous conclusions about both methods, we provide comparative
+set in table 17.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.35}
+    \begin{tabular}{p{0.28\textwidth} p{0.32\textwidth} p{0.32\textwidth}}
+        \toprule
+        \textbf{Criterion} & \textbf{SHAP} & \textbf{Integrated Gradients (IG)} \\
+        \midrule
+        \textbf{Inter-worm consistency (Global RBO)} & Higher ($0.397 \pm 0.118$) & Lower ($0.350 \pm 0.106$) \\
+        \textbf{Stability in complex turns} & High (low variance) & Low (high dispersion, sensitive to noise) \\
+        \textbf{Neuronal silence detection ($R_{\text{silence}}$)} & Very high ($> 1.0$) & Negligible ($\le 0.201$) \\
+        \textbf{Transition sensitivity ($R_{\text{trans}}$)} & Moderate (close to $1.0$) & High (up to $2.89$ at $\pm 15$ frames) \\
+        \textbf{Temporal profile (EMD, Top 5\%)} & Uniform ($0.0128 \pm 0.0061$) & Spikier ($0.0320 \pm 0.0263$) \\
+        \textbf{Computational cost} & Higher (slower, background-sampling dependent) & Lower (faster, gradient-based) \\
+        \textbf{Primary use case} & Identifying core neural manifolds and state maintenance & Detecting abrupt triggers of behavioral state switches \\
+        \bottomrule
+    \end{tabular}
+    \caption{Comparative summary of SHAP and Integrated Gradients (IG) across spatial, temporal, and computational criteria on BunDLe-Net.}
+    \label{tab:shap_vs_ig_summary}
+\end{table}
+
+
+Both methods yield valuable insights and prove useful for complementary purposes.
+Overall, however, SHAP emerges as the stronger primary choice for investigating BunDLe-Net's explainability. 
+Owing to its game-theoretic formulation over a background distribution, SHAP demonstrates 
+greater stability and captures a more holistic view of the underlying neural dynamics, 
+including periods of neuronal silence. 
+In contrast, Integrated Gradients (IG) struggles more with biological noise, 
+a limitation that may partly stem from suboptimal baseline selection for this specific dataset. 
+Nevertheless, IG remains a useful complementary tool when the analysis specifically targets abrupt triggers of 
+behavioral state changes.
+
+\section{Future work}
+
+While this study provides valuable insights into the explainability of BunDLe-Net, 
+it also opens several promising avenues for future research. 
+
+First, since this study focused on discrete behavioral states, a natural continuation would be to extend the
+analysis to more complex, continuous datasets - such as the publicly available rat hippocampal electrophysiology 
+dataset from Grosmark and Buzs\'{a}ki \cite{grosmark2016diversity}. 
+In contrast to \textit{C. elegans}, rat hippocampal recordings present a significantly greater challenge for 
+learning meaningful latent embeddings and tracing the model's decision-making process back to individual neurons.
+
+Another, more exploratory direction leverages XAI attributions directly for biological discovery. Specifically, future work 
+could use attribution profiles to examine neuronal correlations and cluster functionally similar neurons. 
+Such an approach could corroborate the functional groupings identified by Kato et al. (2015) \cite{kato2015global}, expand upon them, or 
+potentially uncover novel discrepancies in how neural assemblies coordinate behavior.
+
+However, most importantly, given the architectural 
+complexity of BunDLe-Net, more advanced attribution techniques should be explored. 
+For instance, Alharthi et al. (2025) \cite{alharthi2025explainable} suggest that SmoothGrad may 
+yield more meaningful explanations than Integrated Gradients due to its greater robustness against biological 
+noise. Beyond off-the-shelf methods, however, BunDLe-Net's unique Markovian bottleneck 
+architecture calls for a bespoke, model-specific XAI approach - much like the development of xCEBRA 
+\cite{schneider2025time}, which was created specifically because standard post-hoc methods proved 
+insufficient for explaining complex latent embeddings.
+
+Finally, as emphasized throughout the literature, 
+the XAI field remains significantly hindered by the lack of standardized, 
+validated evaluation frameworks. Future work should focus not only on benchmarking attribution methods, 
+but also on establishing practical frameworks for assessing the overall trustworthiness of deep learning models 
+in neuroscience. While Mathis and Mathis (2026) \cite{mathis2026joint} outlined well-structured theoretical 
+requirements for trustworthy behavioral modeling, there remains a clear need for an applied, 
+unified protocol that can be consistently adopted across deep learning research. 
 
 \newpage
 

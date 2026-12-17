@@ -1,8 +1,9 @@
 {
     "0": {
         "ALL": {
-            "rar_shap": 0.948,
-            "rar_ig": 0.956,
+            "base_acc": 0.61,
+            "rar_shap": 0.405,
+            "rar_ig": 0.405,
             "corr": 0.861,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -52,8 +53,8 @@
             }
         },
         "0": {
-            "rar_shap": 0.963,
-            "rar_ig": 0.941,
+            "rar_shap": 0.547,
+            "rar_ig": 0.632,
             "corr": 0.825,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -103,8 +104,8 @@
             }
         },
         "1": {
-            "rar_shap": 0.963,
-            "rar_ig": 0.957,
+            "rar_shap": 0.33,
+            "rar_ig": 0.437,
             "corr": 0.762,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -154,8 +155,8 @@
             }
         },
         "2": {
-            "rar_shap": 0.953,
-            "rar_ig": 0.957,
+            "rar_shap": 0.466,
+            "rar_ig": 0.525,
             "corr": 0.617,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -205,8 +206,8 @@
             }
         },
         "3": {
-            "rar_shap": 0.949,
-            "rar_ig": 0.945,
+            "rar_shap": 0.469,
+            "rar_ig": 0.608,
             "corr": 0.658,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -256,8 +257,8 @@
             }
         },
         "4": {
-            "rar_shap": 0.845,
-            "rar_ig": 0.953,
+            "rar_shap": 0.446,
+            "rar_ig": 0.405,
             "corr": 0.601,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -307,8 +308,8 @@
             }
         },
         "5": {
-            "rar_shap": 0.952,
-            "rar_ig": 0.956,
+            "rar_shap": 0.528,
+            "rar_ig": 0.541,
             "corr": 0.624,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -358,8 +359,8 @@
             }
         },
         "6": {
-            "rar_shap": 0.966,
-            "rar_ig": 0.964,
+            "rar_shap": 0.378,
+            "rar_ig": 0.429,
             "corr": 0.82,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -409,8 +410,8 @@
             }
         },
         "7": {
-            "rar_shap": 0.949,
-            "rar_ig": 0.952,
+            "rar_shap": 0.622,
+            "rar_ig": 0.595,
             "corr": 0.822,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -462,8 +463,9 @@
     },
     "1": {
         "ALL": {
-            "rar_shap": 0.96,
-            "rar_ig": 0.962,
+            "base_acc": 0.543,
+            "rar_shap": 0.643,
+            "rar_ig": 0.567,
             "corr": 0.854,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -513,8 +515,8 @@
             }
         },
         "0": {
-            "rar_shap": 0.962,
-            "rar_ig": 0.963,
+            "rar_shap": 0.843,
+            "rar_ig": 0.764,
             "corr": 0.899,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -564,8 +566,8 @@
             }
         },
         "1": {
-            "rar_shap": 0.96,
-            "rar_ig": 0.964,
+            "rar_shap": 0.657,
+            "rar_ig": 0.853,
             "corr": 0.828,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -615,8 +617,8 @@
             }
         },
         "2": {
-            "rar_shap": 0.962,
-            "rar_ig": 0.962,
+            "rar_shap": 0.593,
+            "rar_ig": 0.369,
             "corr": 0.662,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -666,8 +668,8 @@
             }
         },
         "3": {
-            "rar_shap": 0.963,
-            "rar_ig": 0.962,
+            "rar_shap": 0.851,
+            "rar_ig": 0.808,
             "corr": 0.688,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -717,8 +719,8 @@
             }
         },
         "4": {
-            "rar_shap": 0.961,
-            "rar_ig": 0.96,
+            "rar_shap": 0.588,
+            "rar_ig": 0.639,
             "corr": 0.654,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -768,8 +770,8 @@
             }
         },
         "5": {
-            "rar_shap": 0.961,
-            "rar_ig": 0.958,
+            "rar_shap": 0.54,
+            "rar_ig": 0.739,
             "corr": 0.664,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -819,8 +821,8 @@
             }
         },
         "6": {
-            "rar_shap": 0.958,
-            "rar_ig": 0.959,
+            "rar_shap": 0.796,
+            "rar_ig": 0.399,
             "corr": 0.696,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -870,8 +872,8 @@
             }
         },
         "7": {
-            "rar_shap": 0.963,
-            "rar_ig": 0.958,
+            "rar_shap": 0.697,
+            "rar_ig": 0.731,
             "corr": 0.738,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -923,8 +925,9 @@
     },
     "2": {
         "ALL": {
-            "rar_shap": 0.959,
-            "rar_ig": 0.964,
+            "base_acc": 0.693,
+            "rar_shap": 0.803,
+            "rar_ig": 0.834,
             "corr": 0.857,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -974,8 +977,8 @@
             }
         },
         "0": {
-            "rar_shap": 0.96,
-            "rar_ig": 0.957,
+            "rar_shap": 0.806,
+            "rar_ig": 0.787,
             "corr": 0.77,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -1025,8 +1028,8 @@
             }
         },
         "1": {
-            "rar_shap": 0.959,
-            "rar_ig": 0.964,
+            "rar_shap": 0.8,
+            "rar_ig": 0.8,
             "corr": 0.694,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -1076,8 +1079,8 @@
             }
         },
         "2": {
-            "rar_shap": 0.959,
-            "rar_ig": 0.96,
+            "rar_shap": 0.704,
+            "rar_ig": 0.798,
             "corr": 0.678,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -1127,8 +1130,8 @@
             }
         },
         "3": {
-            "rar_shap": 0.959,
-            "rar_ig": 0.966,
+            "rar_shap": 0.841,
+            "rar_ig": 0.816,
             "corr": 0.762,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -1178,8 +1181,8 @@
             }
         },
         "4": {
-            "rar_shap": 0.965,
-            "rar_ig": 0.96,
+            "rar_shap": 0.849,
+            "rar_ig": 0.823,
             "corr": 0.816,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -1229,8 +1232,8 @@
             }
         },
         "5": {
-            "rar_shap": 0.958,
-            "rar_ig": 0.955,
+            "rar_shap": 0.791,
+            "rar_ig": 0.768,
             "corr": 0.583,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -1280,8 +1283,8 @@
             }
         },
         "6": {
-            "rar_shap": 0.96,
-            "rar_ig": 0.96,
+            "rar_shap": 0.704,
+            "rar_ig": 0.795,
             "corr": 0.712,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -1331,8 +1334,8 @@
             }
         },
         "7": {
-            "rar_shap": 0.958,
-            "rar_ig": 0.951,
+            "rar_shap": 0.826,
+            "rar_ig": 0.795,
             "corr": 0.822,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -1384,8 +1387,9 @@
     },
     "3": {
         "ALL": {
-            "rar_shap": 0.97,
-            "rar_ig": 0.972,
+            "base_acc": 0.653,
+            "rar_shap": 0.719,
+            "rar_ig": 0.771,
             "corr": 0.866,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -1435,8 +1439,8 @@
             }
         },
         "0": {
-            "rar_shap": 0.967,
-            "rar_ig": 0.97,
+            "rar_shap": 0.725,
+            "rar_ig": 0.744,
             "corr": 0.82,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -1486,8 +1490,8 @@
             }
         },
         "1": {
-            "rar_shap": 0.969,
-            "rar_ig": 0.971,
+            "rar_shap": 0.654,
+            "rar_ig": 0.697,
             "corr": 0.662,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -1537,8 +1541,8 @@
             }
         },
         "2": {
-            "rar_shap": 0.968,
-            "rar_ig": 0.967,
+            "rar_shap": 0.615,
+            "rar_ig": 0.693,
             "corr": 0.686,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -1588,8 +1592,8 @@
             }
         },
         "3": {
-            "rar_shap": 0.973,
-            "rar_ig": 0.971,
+            "rar_shap": 0.58,
+            "rar_ig": 0.633,
             "corr": 0.725,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -1639,8 +1643,8 @@
             }
         },
         "4": {
-            "rar_shap": 0.971,
-            "rar_ig": 0.971,
+            "rar_shap": 0.728,
+            "rar_ig": 0.727,
             "corr": 0.813,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -1690,8 +1694,8 @@
             }
         },
         "5": {
-            "rar_shap": 0.971,
-            "rar_ig": 0.969,
+            "rar_shap": 0.692,
+            "rar_ig": 0.669,
             "corr": 0.712,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -1741,8 +1745,8 @@
             }
         },
         "6": {
-            "rar_shap": 0.963,
-            "rar_ig": 0.971,
+            "rar_shap": 0.66,
+            "rar_ig": 0.625,
             "corr": 0.577,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -1792,8 +1796,8 @@
             }
         },
         "7": {
-            "rar_shap": 0.971,
-            "rar_ig": 0.971,
+            "rar_shap": 0.697,
+            "rar_ig": 0.657,
             "corr": 0.864,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -1845,8 +1849,9 @@
     },
     "4": {
         "ALL": {
-            "rar_shap": 0.949,
-            "rar_ig": 0.949,
+            "base_acc": 0.474,
+            "rar_shap": 0.714,
+            "rar_ig": 0.596,
             "corr": 0.93,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -1896,8 +1901,8 @@
             }
         },
         "0": {
-            "rar_shap": 0.958,
-            "rar_ig": 0.899,
+            "rar_shap": 0.664,
+            "rar_ig": 0.632,
             "corr": 0.83,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -1947,8 +1952,8 @@
             }
         },
         "1": {
-            "rar_shap": 0.955,
-            "rar_ig": 0.959,
+            "rar_shap": 0.661,
+            "rar_ig": 0.599,
             "corr": 0.741,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -1998,8 +2003,8 @@
             }
         },
         "2": {
-            "rar_shap": 0.966,
-            "rar_ig": 0.926,
+            "rar_shap": 0.612,
+            "rar_ig": 0.637,
             "corr": 0.599,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -2049,8 +2054,8 @@
             }
         },
         "3": {
-            "rar_shap": 0.959,
-            "rar_ig": 0.959,
+            "rar_shap": 0.772,
+            "rar_ig": 0.506,
             "corr": 0.714,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -2100,8 +2105,8 @@
             }
         },
         "4": {
-            "rar_shap": 0.935,
-            "rar_ig": 0.953,
+            "rar_shap": 0.707,
+            "rar_ig": 0.669,
             "corr": 0.741,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -2151,8 +2156,8 @@
             }
         },
         "5": {
-            "rar_shap": 0.957,
-            "rar_ig": 0.955,
+            "rar_shap": 0.672,
+            "rar_ig": 0.479,
             "corr": 0.79,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -2202,8 +2207,8 @@
             }
         },
         "6": {
-            "rar_shap": 0.955,
-            "rar_ig": 0.964,
+            "rar_shap": 0.226,
+            "rar_ig": 0.71,
             "corr": 0.784,
             "corr_p_value": 0.0,
             "inter_worm_table": {
@@ -2253,8 +2258,8 @@
             }
         },
         "7": {
-            "rar_shap": 0.951,
-            "rar_ig": 0.95,
+            "rar_shap": 0.586,
+            "rar_ig": 0.657,
             "corr": 0.777,
             "corr_p_value": 0.0,
             "inter_worm_table": {

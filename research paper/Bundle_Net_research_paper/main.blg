@@ -1,18 +1,18 @@
 [0] Config.pm:328> INFO - This is Biber 2.21
-[0] Config.pm:331> INFO - Logfile is 'main.blg'
-[167] biber-MSWIN64:342> INFO - === 
-[217] Biber.pm:421> INFO - Reading 'main.bcf'
-[388] Biber.pm:1002> INFO - Found 41 citekeys in bib section 0
-[409] Biber.pm:4487> INFO - Processing section 0
-[425] Biber.pm:4678> INFO - Looking for bibtex file 'bibliography.bib' for section 0
-[529] bibtex.pm:1713> INFO - LaTeX decoding ...
-[636] bibtex.pm:1519> INFO - Found BibTeX data source 'bibliography.bib'
-[1029] UCollate.pm:68> INFO - Overriding locale 'en-US' defaults 'normalization = NFD' with 'normalization = prenormalized'
-[1029] UCollate.pm:68> INFO - Overriding locale 'en-US' defaults 'variable = shifted' with 'variable = non-ignorable'
-[1029] Biber.pm:4307> INFO - Sorting list 'nty/global//global/global/global' of type 'entry' with template 'nty' and locale 'en-US'
-[1029] Biber.pm:4313> INFO - No sort tailoring available for locale 'en-US'
-[1087] bbl.pm:676> INFO - Writing 'main.bbl' with encoding 'UTF-8'
-[1136] bbl.pm:779> INFO - Output to main.bbl
-[1137] Biber.pm:132> WARN - Duplicate entry key: 'schneider2023learnable' in file 'bibliography.bib', skipping ...
-[1137] Biber.pm:132> WARN - Duplicate entry key: 'pandarinath2018inferring' in file 'bibliography.bib', skipping ...
-[1137] Biber.pm:134> INFO - WARNINGS: 2
+[1] Config.pm:331> INFO - Logfile is 'main.blg'
+[2345300] biber-MSWIN64:342> INFO - === 
+[2345500] Biber.pm:421> INFO - Reading 'main.bcf'
+[2345704] Biber.pm:1002> INFO - Found 44 citekeys in bib section 0
+[2345729] Biber.pm:4487> INFO - Processing section 0
+[2345760] Biber.pm:4678> INFO - Looking for bibtex file 'bibliography.bib' for section 0
+[2345889] bibtex.pm:1713> INFO - LaTeX decoding ...
+[2346005] bibtex.pm:1519> INFO - Found BibTeX data source 'bibliography.bib'
+[2346674] UCollate.pm:68> INFO - Overriding locale 'en-US' defaults 'normalization = NFD' with 'normalization = prenormalized'
+[2346674] UCollate.pm:68> INFO - Overriding locale 'en-US' defaults 'variable = shifted' with 'variable = non-ignorable'
+[2346674] Biber.pm:4307> INFO - Sorting list 'nty/global//global/global/global' of type 'entry' with template 'nty' and locale 'en-US'
+[2346674] Biber.pm:4313> INFO - No sort tailoring available for locale 'en-US'
+[2346765] bbl.pm:676> INFO - Writing 'main.bbl' with encoding 'UTF-8'
+[2346818] bbl.pm:779> INFO - Output to main.bbl
+[2346819] Biber.pm:132> WARN - Duplicate entry key: 'schneider2023learnable' in file 'bibliography.bib', skipping ...
+[2346819] Biber.pm:132> WARN - Duplicate entry key: 'pandarinath2018inferring' in file 'bibliography.bib', skipping ...
+[2346819] Biber.pm:134> INFO - WARNINGS: 2
